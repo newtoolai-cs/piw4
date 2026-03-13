@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Reacher's Balance 💰</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #a8c0ff, #c4b5e0, #f0aacc);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  /* iPhone Frame */
+  .phone-frame {
+    width: 375px;
+    height: 812px;
+    background: #fff;
+    border-radius: 50px;
+    border: 8px solid #1a1a1a;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3), inset 0 0 0 2px #333;
+  }
+
+  /* Notch */
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 34px;
+    background: #1a1a1a;
+    border-radius: 0 0 20px 20px;
+    z-index: 100;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px 0;
+    height: 54px;
+    position: relative;
+    z-index: 50;
+  }
+  .status-bar .time {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+  }
+  .status-bar .icons {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #000;
+  }
+  .status-bar .icons span { display: flex; align-items: center; }
+
+  /* Screen content */
+  .screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== SCREEN 1: Balance Page ===== */
+  .balance-screen {
+    background: #fff;
+  }
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 60px 20px 10px;
+  }
+  .nav-bar .back-btn {
+    font-size: 28px;
+    cursor: pointer;
+    color: #000;
+    background: none;
+    border: none;
+    font-weight: 300;
+  }
+  .nav-bar .menu-btn {
+    font-size: 24px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: #000;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nav-bar .menu-btn span {
+    display: block;
+    width: 22px;
+    height: 2.5px;
+    background: #000;
+    border-radius: 2px;
+  }
+
+  .page-title {
+    font-size: 26px;
+    font-weight: 400;
+    padding: 5px 20px 15px;
+    color: #000;
+    letter-spacing: -0.3px;
+  }
+
+  /* Coins Card */
+  .coins-card {
+    margin: 0 20px;
+    background: linear-gradient(135deg, #1a2332, #2a3a50, #1a2332);
+    border-radius: 16px;
+    padding: 18px 20px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .coins-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .coins-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .coins-amount-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .coin-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #f5c842, #e8a020);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 2px 8px rgba(245,200,66,0.4);
+  }
+  .coins-amount {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -1px;
+  }
+  .get-coins-btn {
+    background: #e02020;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    position: relative;
+    transition: transform 0.1s;
+  }
+  .get-coins-btn:active { transform: scale(0.95); }
+  .notification-badge {
+    display: none;
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 22px;
+    height: 22px;
+    background: #e02020;
+    border: 3px solid #1a2332;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    align-items: center;
+    justify-content: center;
+  }
+  .notification-badge.show { display: flex; }
+  .view-link {
+    text-align: right;
+    margin-top: 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+  }
+  .view-link::after { content: ' >';  }
+
+  /* Sections */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 20px 12px;
+  }
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #000;
+  }
+  .section-link {
+    font-size: 13px;
+    color: #666;
+    cursor: pointer;
+  }
+  .section-link::after { content: ' >'; }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .menu-item:active { background: #f5f5f5; }
+  .menu-item-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .menu-item-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .menu-item-text {
+    font-size: 16px;
+    color: #000;
+  }
+  .menu-item-arrow {
+    color: #ccc;
+    font-size: 18px;
+  }
+  .section-divider {
+    height: 1px;
+    background: #f0f0f0;
+    margin: 0 20px;
+  }
+
+  /* Home indicator */
+  .home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    background: #000;
+    border-radius: 100px;
+    z-index: 200;
+  }
+
+  /* ===== GIFT OFFER OVERLAY ===== */
+  .gift-overlay {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 150;
+  }
+  .gift-overlay.active { display: block; }
+  .gift-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.3);
+  }
+  .gift-sheet {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    padding: 30px 20px 40px;
+    text-align: center;
+    animation: slideUp 0.3s ease-out;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .gift-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #000;
+  }
+  .gift-chest {
+    font-size: 80px;
+    margin-bottom: 16px;
+    line-height: 1;
+  }
+  .gift-get-btn {
+    display: inline-block;
+    background: linear-gradient(to bottom, #f5c842, #e8a020);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 14px 80px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(232,160,32,0.4);
+    transition: transform 0.1s;
+  }
+  .gift-get-btn:active { transform: scale(0.95); }
+
+  /* ===== PROMOCODE OVERLAY ===== */
+  .promo-overlay {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 150;
+  }
+  .promo-overlay.active { display: block; }
+  .promo-sheet {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    padding: 30px 24px 40px;
+    text-align: center;
+    animation: slideUp 0.3s ease-out;
+  }
+  .promo-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #000;
+  }
+  .promo-input {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 17px;
+    font-weight: 600;
+    border: 2.5px solid #f5c842;
+    border-radius: 50px;
+    outline: none;
+    text-align: center;
+    color: #000;
+    margin-bottom: 16px;
+    background: #fff;
+  }
+  .promo-input:focus {
+    border-color: #e8a020;
+  }
+  .promo-confirm-btn {
+    display: inline-block;
+    background: linear-gradient(to bottom, #f5c842, #e8a020);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 14px 60px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(232,160,32,0.4);
+    width: 100%;
+    transition: transform 0.1s;
+  }
+  .promo-confirm-btn:active { transform: scale(0.95); }
+
+  /* ===== CELEBRATION SCREEN ===== */
+  .celebration-screen {
+    background: linear-gradient(to bottom, #d916a8, #6a0dad, #1a0533);
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  .confetti-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear infinite;
+    opacity: 0.9;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(900px) rotate(720deg); opacity: 0.3; }
+  }
+
+  .celebration-content {
+    text-align: center;
+    z-index: 10;
+    padding: 0 30px;
+  }
+  .gift-box-emoji {
+    font-size: 100px;
+    margin-bottom: 10px;
+    animation: giftBounce 1s ease-in-out infinite alternate;
+  }
+  @keyframes giftBounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-15px); }
+  }
+  .celebration-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px 24px;
+    margin-bottom: 40px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .celebration-text {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .cardboard-box {
+    width: 200px;
+    height: 120px;
+    background: linear-gradient(135deg, #d4a86a, #c49555, #b8874a);
+    border-radius: 8px;
+    margin-top: 20px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .cardboard-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 100%;
+    background: rgba(0,0,0,0.08);
+  }
+  .cardboard-box::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(0,0,0,0.08);
+    transform: translateY(-50%);
+  }
+
+  /* Click instruction */
+  .click-instruction {
+    position: absolute;
+    bottom: 30px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 200;
+  }
+  .click-instruction span {
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 12px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    backdrop-filter: blur(5px);
+  }
+
+  /* Step indicator */
+  .step-indicator {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Typing animation */
+  .typing-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 20px;
+    background: #000;
+    animation: blink 1s infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="step-indicator" id="stepIndicator">Step 1 / 7</div>
+
+<!-- Phone Frame -->
+<div class="phone-frame" id="phone">
+  <div class="notch"></div>
+
+  <!-- ===== SCREEN 1: Balance (0 coins) ===== -->
+  <div class="screen balance-screen active" id="screen1">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">
+        <span>&#9632;&#9632;&#9632;&#9632;</span>
+        <span style="margin-left:4px">&#8226;</span>
+        <span style="margin-left:4px">&#x1F50B;</span>
+      </span>
+    </div>
+    <div class="nav-bar">
+      <button class="back-btn">&#x2039;</button>
+      <button class="menu-btn"><span></span><span></span><span></span></button>
+    </div>
+    <div class="page-title">Reacher's Balance 💰</div>
+    <div class="coins-card">
+      <div class="coins-label">Coins</div>
+      <div class="coins-row">
+        <div class="coins-amount-wrap">
+          <div class="coin-icon">&#9834;</div>
+          <div class="coins-amount" id="coinsDisplay">0</div>
+        </div>
+        <button class="get-coins-btn" id="getCoinsBtn" onclick="nextStep()">
+          GET COINS
+          <span class="notification-badge" id="notifBadge">1</span>
+        </button>
+      </div>
+      <div class="view-link">View</div>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title">Monetization</span>
+      <span class="section-link">View more</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left">
+        <div class="menu-item-icon">&#128176;</div>
+        <span class="menu-item-text">LIVE rewards</span>
+      </div>
+      <span class="menu-item-arrow">&#x203A;</span>
+    </div>
+
+    <div class="section-header" style="padding-top:16px">
+      <span class="section-title">Services</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left">
+        <div class="menu-item-icon">&#128196;</div>
+        <span class="menu-item-text">Transactions</span>
+      </div>
+      <span class="menu-item-arrow">&#x203A;</span>
+    </div>
+    <div class="section-divider"></div>
+    <div class="menu-item">
+      <div class="menu-item-left">
+        <div class="menu-item-icon">&#10067;</div>
+        <span class="menu-item-text">Help & feedback</span>
+      </div>
+      <span class="menu-item-arrow">&#x203A;</span>
+    </div>
+
+    <!-- Gift Offer Overlay -->
+    <div class="gift-overlay" id="giftOverlay">
+      <div class="gift-backdrop"></div>
+      <div class="gift-sheet">
+        <div class="gift-title">Gift Offer</div>
+        <div class="gift-chest">🎁</div>
+        <button class="gift-get-btn" onclick="nextStep()">Get</button>
+      </div>
+    </div>
+
+    <!-- Promocode Overlay -->
+    <div class="promo-overlay" id="promoOverlay">
+      <div class="gift-backdrop"></div>
+      <div class="promo-sheet">
+        <div class="promo-title">Enter Promocode</div>
+        <input type="text" class="promo-input" id="promoInput" value="EasymoneyonTT12" readonly>
+        <button class="promo-confirm-btn" onclick="nextStep()">Confirm</button>
+      </div>
+    </div>
+
+    <div class="click-instruction" id="clickHint">
+      <span id="hintText">Click "GET COINS" to continue</span>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: Celebration ===== -->
+  <div class="screen celebration-screen" id="screen2">
+    <div class="status-bar">
+      <span class="time" style="color:#fff">9:41</span>
+      <span class="icons" style="color:#fff">
+        <span>&#9632;&#9632;&#9632;&#9632;</span>
+        <span style="margin-left:4px">&#8226;</span>
+        <span style="margin-left:4px">&#x1F50B;</span>
+      </span>
+    </div>
+    <div class="confetti-container" id="confettiContainer"></div>
+    <div class="celebration-content">
+      <div class="celebration-card">
+        <div class="gift-box-emoji">🎁</div>
+        <div class="celebration-text">Check your<br>TikTok acoount!</div>
+      </div>
+      <div class="cardboard-box"></div>
+    </div>
+    <div class="click-instruction">
+      <span>Click anywhere to restart</span>
+    </div>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+
+<script>
+  let currentStep = 0;
+  const coinValues = [0, 0, 0, 0, 5278, 13195, 21112, 29029, 36946, 44863, 52780, 60697, 68613, 76530, 77586];
+
+  // Steps:
+  // 0: Balance page, 0 coins - click GET COINS
+  // 1: Notification badge shows, GET COINS highlighted - click GET COINS
+  // 2: Gift Offer popup - click Get
+  // 3: Promocode screen - click Confirm
+  // 4-14: Coin counting up screens
+  // 15: Celebration screen
+
+  const totalSteps = 16;
+
+  function updateStepIndicator() {
+    let displayStep = Math.min(currentStep + 1, totalSteps);
+    document.getElementById('stepIndicator').textContent = `Step ${displayStep} / ${totalSteps}`;
+  }
+
+  function nextStep() {
+    currentStep++;
+    render();
+  }
+
+  function render() {
+    updateStepIndicator();
+    const coinsDisplay = document.getElementById('coinsDisplay');
+    const notifBadge = document.getElementById('notifBadge');
+    const giftOverlay = document.getElementById('giftOverlay');
+    const promoOverlay = document.getElementById('promoOverlay');
+    const hintText = document.getElementById('hintText');
+    const screen1 = document.getElementById('screen1');
+    const screen2 = document.getElementById('screen2');
+    const getCoinsBtn = document.getElementById('getCoinsBtn');
+
+    // Reset overlays
+    giftOverlay.classList.remove('active');
+    promoOverlay.classList.remove('active');
+
+    if (currentStep === 0) {
+      // Initial state
+      screen1.classList.add('active');
+      screen2.classList.remove('active');
+      coinsDisplay.textContent = '0';
+      notifBadge.classList.remove('show');
+      hintText.textContent = 'Click "GET COINS" to continue';
+      getCoinsBtn.onclick = nextStep;
+    }
+    else if (currentStep === 1) {
+      // Show notification badge
+      screen1.classList.add('active');
+      screen2.classList.remove('active');
+      notifBadge.classList.add('show');
+      coinsDisplay.textContent = '0';
+      hintText.textContent = 'Click "GET COINS" again';
+      getCoinsBtn.onclick = nextStep;
+    }
+    else if (currentStep === 2) {
+      // Gift Offer popup
+      screen1.classList.add('active');
+      screen2.classList.remove('active');
+      notifBadge.classList.add('show');
+      coinsDisplay.textContent = '0';
+      giftOverlay.classList.add('active');
+      hintText.textContent = 'Click "Get" to claim gift';
+      getCoinsBtn.onclick = null;
+    }
+    else if (currentStep === 3) {
+      // Promocode screen
+      screen1.classList.add('active');
+      screen2.classList.remove('active');
+      notifBadge.classList.remove('show');
+      coinsDisplay.textContent = '0';
+      promoOverlay.classList.add('active');
+      hintText.textContent = 'Click "Confirm" to apply code';
+      getCoinsBtn.onclick = null;
+    }
+    else if (currentStep >= 4 && currentStep <= 14) {
+      // Coin counting screens
+      screen1.classList.add('active');
+      screen2.classList.remove('active');
+      notifBadge.classList.remove('show');
+      let coinIndex = currentStep - 4;
+      coinsDisplay.textContent = coinValues[coinIndex + 4].toLocaleString();
+      hintText.textContent = currentStep < 14 ? 'Click anywhere to continue' : 'Click anywhere for final screen';
+      getCoinsBtn.onclick = nextStep;
+      // Also allow clicking anywhere on the balance screen
+      screen1.onclick = function(e) {
+        if (e.target.closest('.gift-overlay') || e.target.closest('.promo-overlay')) return;
+        nextStep();
+      };
+    }
+    else if (currentStep >= 15) {
+      // Celebration screen
+      screen1.classList.remove('active');
+      screen2.classList.add('active');
+      screen1.onclick = null;
+      createConfetti();
+      screen2.onclick = function() {
+        currentStep = 0;
+        screen2.onclick = null;
+        screen1.onclick = null;
+        render();
+      };
+      return;
+    }
+
+    // Remove screen-wide click handler for steps 0-3
+    if (currentStep < 4) {
+      screen1.onclick = null;
+    }
+  }
+
+  function createConfetti() {
+    const container = document.getElementById('confettiContainer');
+    container.innerHTML = '';
+    const colors = ['#ff3366', '#ff6633', '#ffcc00', '#33cc66', '#3399ff', '#cc33ff', '#ff3399', '#00ccff', '#ff9933', '#66ff33'];
+
+    for (let i = 0; i < 80; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.left = Math.random() * 100 + '%';
+      confetti.style.top = -20 + 'px';
+      confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.width = (Math.random() * 10 + 5) + 'px';
+      confetti.style.height = (Math.random() * 10 + 5) + 'px';
+      confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+      confetti.style.animationDelay = (Math.random() * 3) + 's';
+      confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      container.appendChild(confetti);
+    }
+  }
+
+  // Initialize
+  render();
+</script>
+
+</body>
+</html>
